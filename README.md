@@ -29,3 +29,14 @@ Publisher subscriptions, consent prompts and video availability remain controlle
 `press.html` is a separate, static press page linked only from the homepage footer. It follows this site’s typography, colors and layout conventions. It needs no JavaScript or service. `assets/press/` contains the complete ZIP and individual logos (SVG and transparent PNG), existing brand fonts with copyright notices, four venue JPEGs, a fact sheet and website palette. Photographs are exported from the original venue assets supplied for the Studios gallery; the dark logo is a color variant of the existing white wordmark. Source asset IDs are retained in `tests/press-sources.json`.
 
 Check page links, footer placement and ZIP contents with `python3 tests/check-press.py`. Preview `press.html` with the usual local server. Update the files and ZIP together when the brand pack changes.
+
+## Search and sharing
+
+The preferred site address is `https://tequilatown.miami/`. The homepage and `press.html` each declare a canonical URL, search description, index/follow directive, Open Graph and Twitter cards, favicon links, and WebSite/WebPage structured data. `/index.html` redirects permanently to `/`. The existing `www` host redirect is managed by Vercel.
+
+`dist/robots.txt` allows crawling and points to `dist/sitemap.xml`, which lists the two public canonical pages. Update the sitemap when publishing another public page. Downloads and page-section fragments are not separate sitemap entries.
+
+`dist/assets/img/og-share.jpg` and the icons in `dist/assets/brand/` and `dist/favicon.ico` are unchanged copies of the existing Tequila Town Miami brand assets. The sharing image is 1200 × 630 pixels; icon dimensions are declared in the page heads. Keep titles, descriptions, canonical URLs, social tags and JSON-LD consistent when editing page metadata. The official Instagram is `https://www.instagram.com/tequilatownofficial/`.
+
+Publishing these files does not confirm Google indexing. Sitemap submission and URL inspection are managed separately in Google Search Console.
+
