@@ -8,7 +8,7 @@ The hero grows with its content so wrapped headlines stay below the header. Desk
 
 ## Partnership questionnaire
 
-The two partnership CTAs open a native dialog. Required contact and qualification answers are formatted into an email draft addressed to `hi@tequila.town`; optional website/social and idea fields can be left blank. The visitor reviews and sends the email from their own mail app. A copyable draft is available if the mail app does not open. Closing and reopening the form preserves answers until the page is refreshed; the site does not store or submit them to a server.
+The two partnership CTAs open a native dialog. Contact and qualification answers are submitted through the shared Resend handler to `hi@tequila.town`; optional website/social and idea fields can be left blank. If sending fails, answers remain in the form with a copyable email draft as a fallback. Closing and reopening the form preserves answers until the page is refreshed or a successful submission resets them.
 
 No service or dependencies are needed. With JavaScript disabled, the CTAs keep their original direct email behavior. Check email formatting with `node --test tests/partnership-email.test.mjs`.
 
@@ -40,3 +40,8 @@ The preferred site address is `https://tequilatown.miami/`. The homepage and `pr
 
 Publishing these files does not confirm Google indexing. Sitemap submission and URL inspection are managed separately in Google Search Console.
 
+
+
+## Resend inquiry delivery
+
+The inquiry form posts JSON to `https://tequilatownmiami.com/api/forms`. The Miami project owns validation and Resend credentials; this site remains static and needs no secret. Deploy and configure that backend before releasing this client. Only the site’s apex and www HTTPS origins are allowed. The operator receives all existing answers at `hi@tequila.town`, with the visitor as Reply-To. Sending, success and error states are visible; failed submissions keep answers and the existing manual email fallback. No automated reply, database or marketing subscription is created for inquiries.

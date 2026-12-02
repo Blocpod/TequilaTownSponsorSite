@@ -137,6 +137,7 @@ body:has(#partner-dialog[open]){overflow:hidden}
     <h2 id="partner-title" tabindex="-1" autofocus>Let’s find your place in the story.</h2>
     <p id="partner-intro" class="partner-intro">Tell us about your brand. We’ll help shape the right partnership.</p>
     <form id="partner-form" class="partner-form">
+      <div hidden aria-hidden="true"><label>Leave this blank<input name="contact_url" tabindex="-1" autocomplete="off"></label></div>
       <fieldset>
         <legend>Your brand &amp; contact</legend>
         <div class="partner-fields">
@@ -168,9 +169,10 @@ body:has(#partner-dialog[open]){overflow:hidden}
           <div class="partner-field partner-field-wide"><label for="partner-idea">Tell us about your idea <span>(optional)</span></label><textarea id="partner-idea" name="idea" rows="3" maxlength="500" placeholder="Your audience, a launch, a special date, or something you’d love to bring to life…"></textarea></div>
         </div>
       </fieldset>
-      <div class="partner-footer"><p>Required unless marked optional. Next, review and send your answers from your email app.</p><button class="btn" type="submit">Send it ↗</button></div>
+      <div class="partner-footer"><p>Required unless marked optional. Send your details directly to Tequila Town. We’ll reply by email.</p><button class="btn" type="submit">Send it ↗</button></div>
+      <p id="partner-status" role="status" aria-live="polite"></p>
       <div id="partner-draft" class="partner-draft" hidden>
-        <p role="status">Your answers are ready. Review and send them from your email app. If it didn’t open, <a id="partner-email-link">open the draft again ↗</a> or <button type="button" class="partner-copy">copy the email text</button> and email <a href="mailto:hi@tequila.town">hi@tequila.town</a>.</p>
+        <p role="status">We could not confirm delivery. You can <a id="partner-email-link">open the draft again ↗</a> or <button type="button" class="partner-copy">copy the email text</button> and email <a href="mailto:hi@tequila.town">hi@tequila.town</a>.</p>
         <details id="partner-email-details"><summary>View your email text</summary><textarea id="partner-email-text" rows="9" readonly aria-label="Email draft text"></textarea></details>
         <p id="partner-copy-status" role="status"></p>
       </div>
@@ -195,16 +197,38 @@ body:has(#partner-dialog[open]){overflow:hidden}
   });
   document.querySelector('.partner-close').addEventListener('click', () => dialog.close());
   form.addEventListener('input', () => { draftPanel.hidden = true; });
-  form.addEventListener('submit', (event) => {
+  const status = document.querySelector('#partner-status');
+  const button = form.querySelector('button[type=submit]');
+  let sending = false;
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const draft = buildPartnershipEmail(new FormData(form));
+    if (sending || !form.reportValidity()) return;
+    const values = Object.fromEntries(new FormData(form));
+    const draft = buildPartnershipEmail(new Map(Object.entries(values)));
     emailLink.href = draft.href;
     emailText.value = `To: hi@tequila.town\nSubject: ${new URL(draft.href).searchParams.get('subject')}\n\n${draft.body}`;
     copyStatus.textContent = '';
-    draftPanel.hidden = false;
-    // shortcut: mailto depends on the visitor’s email app; use a hosted form if delivery tracking is needed.
-    emailLink.click();
-    draftPanel.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    sending = true;
+    button.disabled = true;
+    draftPanel.hidden = true;
+    status.textContent = 'Sending your partnership inquiry…';
+    try {
+      const response = await fetch('https://tequilatownmiami.com/api/forms', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: 'partnerships', values }), signal: AbortSignal.timeout(20000),
+      });
+      const result = await response.json();
+      if (!response.ok || result.ok !== true) throw new Error(result.error || 'We could not confirm your inquiry. Please try again.');
+      status.textContent = 'Your partnership inquiry has been sent. Tequila Town will reply to your email about next steps.';
+      form.reset();
+    } catch (error) {
+      status.textContent = error.name === 'TimeoutError' || error.name === 'TypeError'
+        ? 'We could not confirm your inquiry. Please retry or use the email option below.' : error.message;
+      draftPanel.hidden = false;
+    } finally {
+      sending = false;
+      button.disabled = false;
+    }
   });
   document.querySelector('.partner-copy').addEventListener('click', async () => {
     try {
@@ -219,4 +243,5 @@ body:has(#partner-dialog[open]){overflow:hidden}
   });
 </script>
 </body></html>
+
 
